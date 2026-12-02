@@ -9,10 +9,8 @@ import { EmployeeRoutes } from './EmployeeRoutes';
 
 import { Loading } from '../components/Loading';
 
-const isLoading = false;
-
 export function Routes() {
-  const { session } = useAuth();
+  const { session, isLoading } = useAuth();
   //retorna a rota baseado na role do usuario
   function Route() {
     switch (session?.user.role) {

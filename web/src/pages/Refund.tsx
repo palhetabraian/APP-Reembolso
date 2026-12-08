@@ -30,7 +30,7 @@ export function Refund() {
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [filename, setFileName] = useState<File | null>(null);
+  const [file, setFile] = useState<File | null>(null);
 
   const navigate = useNavigate();
 
@@ -46,6 +46,15 @@ export function Refund() {
     try {
       setIsLoading(true);
 
+      if (!file) {
+        return alert('Selecione um arquivo de comprovante');
+      }
+
+      const fileUploadForm = new FormData();
+      fileUploadForm.append('file', file);
+
+      const response = await api.post('/uploads', fileUploadForm);
+
       const data = refundSchema.parse({
         name,
         category,
@@ -54,7 +63,7 @@ export function Refund() {
 
       await api.post('/refunds', {
         ...data,
-        filename: '123456789123127832112312321.png',
+        filename: response.data.filename,
       });
 
       navigate('/confirm', { state: { fromSubmit: true } }); //so deixa ir para confirm caso clique no botao
@@ -134,8 +143,8 @@ export function Refund() {
         </a>
       ) : (
         <Upload
-          filename={filename && filename.name}
-          onChange={(e) => e.target.files && setFileName(e.target.files[0])}
+          filename={file && file.name}
+          onChange={(e) => e.target.files && setFile(e.target.files[0])}
         />
       )}
 
